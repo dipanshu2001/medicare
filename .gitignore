@@ -1,0 +1,23 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Java and Maven
+*.class
+*.log
+target/
+build/
+
+# Frontend
+node_modules/
+dist/
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# Operating system
+.DS_Store
+Thumbs.db
