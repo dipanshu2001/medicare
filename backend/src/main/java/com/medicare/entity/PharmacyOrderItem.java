@@ -27,18 +27,9 @@ public class PharmacyOrderItem {
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
-    @Column(nullable = false, length = 150)
-    private String medicineName;
-
-    @Column(nullable = false, length = 50)
-    private String medicineStrength;
-
     @Column(nullable = false)
     private Integer quantity;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
-
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal subtotal;
 }

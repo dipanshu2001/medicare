@@ -1,4 +1,3 @@
-
 package com.medicare.entity;
 
 import com.medicare.enums.Gender;

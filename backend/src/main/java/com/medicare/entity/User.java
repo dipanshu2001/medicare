@@ -1,6 +1,5 @@
-package com.medicare.entity;
 
-import java.time.LocalDateTime;
+package com.medicare.entity;
 
 import com.medicare.enums.Role;
 
@@ -15,6 +14,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,20 +32,4 @@ public class User {
     @Builder.Default
     @Column(nullable = false)
     private Boolean active = true;
-
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = createdAt;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
 }

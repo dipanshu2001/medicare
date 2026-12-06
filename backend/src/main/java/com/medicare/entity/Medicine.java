@@ -23,12 +23,6 @@ public class Medicine {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Column(length = 150)
-    private String genericName;
-
-    @Column(length = 100)
-    private String manufacturer;
-
     @Column(nullable = false, length = 50)
     private String strength;
 
@@ -41,10 +35,6 @@ public class Medicine {
     @Column(nullable = false)
     @Builder.Default
     private Integer stockQuantity = 0;
-
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer reorderLevel = 10;
 
     private LocalDate expiryDate;
 

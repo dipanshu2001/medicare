@@ -41,10 +41,6 @@ public class Doctor {
     @Column(precision = 3, scale = 2)
     private BigDecimal averageRating;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer totalReviews = 0;
-
     @Column(columnDefinition = "TEXT")
     private String bio;
 
