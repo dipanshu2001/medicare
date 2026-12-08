@@ -1,0 +1,65 @@
+
+package com.medicare.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.medicare.dto.request.CreateMedicineRequest;
+import com.medicare.dto.response.MedicineResponse;
+import com.medicare.service.MedicineService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/v1/medicines")
+public class MedicineController {
+
+    private final MedicineService medicineService;
+
+    public MedicineController(MedicineService medicineService) {
+        this.medicineService = medicineService;
+    }
+
+    // Add a new medicine
+    @PostMapping
+    public ResponseEntity<MedicineResponse> createMedicine(
+            @Valid @RequestBody CreateMedicineRequest request) {
+
+        MedicineResponse response = medicineService.createMedicine(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // Get all active medicines
+    @GetMapping
+    public ResponseEntity<List<MedicineResponse>> getAllMedicines() {
+
+        List<MedicineResponse> medicines =
+                medicineService.getAllActiveMedicines();
+
+        return ResponseEntity.ok(medicines);
+    }
+
+    // Get medicine by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<MedicineResponse> getMedicineById(
+            @PathVariable Long id) {
+
+        MedicineResponse response = medicineService.getMedicineById(id);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Get medicines with stock below 10
+    @GetMapping("/low-stock")
+    public ResponseEntity<List<MedicineResponse>> getLowStockMedicines() {
+
+        List<MedicineResponse> medicines =
+                medicineService.getLowStockMedicines();
+
+        return ResponseEntity.ok(medicines);
+    }
+}
