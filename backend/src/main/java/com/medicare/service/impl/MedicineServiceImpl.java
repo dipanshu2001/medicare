@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.medicare.dto.request.CreateMedicineRequest;
 import com.medicare.dto.request.UpdateMedicineRequest;
+import com.medicare.dto.request.UpdateStockRequest;
 import com.medicare.dto.response.MedicineResponse;
 import com.medicare.entity.Medicine;
 import com.medicare.repository.MedicineRepository;
@@ -90,8 +91,25 @@ public class MedicineServiceImpl implements MedicineService {
     }
 
     @Override
+    @Transactional
+    public MedicineResponse updateStock(Long id, UpdateStockRequest request) {
+
+        Medicine medicine = medicineRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Active medicine not found with ID: " + id
+                ));
+
+        medicine.setStockQuantity(request.stockQuantity());
+
+        Medicine updatedMedicine = medicineRepository.save(medicine);
+
+        return mapToResponse(updatedMedicine);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<MedicineResponse> getAllActiveMedicines() {
+
         return medicineRepository.findByActiveTrue()
                 .stream()
                 .map(this::mapToResponse)
@@ -101,8 +119,8 @@ public class MedicineServiceImpl implements MedicineService {
     @Override
     @Transactional(readOnly = true)
     public MedicineResponse getMedicineById(Long id) {
-        Medicine medicine = medicineRepository
-                .findByIdAndActiveTrue(id)
+
+        Medicine medicine = medicineRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Active medicine not found with ID: " + id
                 ));
@@ -113,6 +131,7 @@ public class MedicineServiceImpl implements MedicineService {
     @Override
     @Transactional(readOnly = true)
     public List<MedicineResponse> getLowStockMedicines() {
+
         return medicineRepository
                 .findByStockQuantityLessThanAndActiveTrue(LOW_STOCK_THRESHOLD)
                 .stream()
@@ -121,6 +140,7 @@ public class MedicineServiceImpl implements MedicineService {
     }
 
     private MedicineResponse mapToResponse(Medicine medicine) {
+
         return new MedicineResponse(
                 medicine.getId(),
                 medicine.getName(),

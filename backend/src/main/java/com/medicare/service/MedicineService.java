@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.medicare.dto.request.CreateMedicineRequest;
 import com.medicare.dto.request.UpdateMedicineRequest;
+import com.medicare.dto.request.UpdateStockRequest;
 import com.medicare.dto.response.MedicineResponse;
 
 public interface MedicineService {
@@ -17,4 +18,6 @@ public interface MedicineService {
     List<MedicineResponse> getLowStockMedicines();
 
     MedicineResponse updateMedicine(Long id, UpdateMedicineRequest request);
+
+    MedicineResponse updateStock(Long id, UpdateStockRequest request);
 }

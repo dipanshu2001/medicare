@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.medicare.dto.request.CreateMedicineRequest;
 import com.medicare.dto.request.UpdateMedicineRequest;
+import com.medicare.dto.request.UpdateStockRequest;
 import com.medicare.dto.response.MedicineResponse;
 import com.medicare.service.MedicineService;
 
@@ -29,8 +30,7 @@ public class MedicineController {
     public ResponseEntity<MedicineResponse> createMedicine(
             @Valid @RequestBody CreateMedicineRequest request) {
 
-        MedicineResponse response =
-                medicineService.createMedicine(request);
+        MedicineResponse response = medicineService.createMedicine(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -41,8 +41,7 @@ public class MedicineController {
     @GetMapping
     public ResponseEntity<List<MedicineResponse>> getAllMedicines() {
 
-        List<MedicineResponse> medicines =
-                medicineService.getAllActiveMedicines();
+        List<MedicineResponse> medicines = medicineService.getAllActiveMedicines();
 
         return ResponseEntity.ok(medicines);
     }
@@ -52,8 +51,7 @@ public class MedicineController {
     public ResponseEntity<MedicineResponse> getMedicineById(
             @PathVariable Long id) {
 
-        MedicineResponse response =
-                medicineService.getMedicineById(id);
+        MedicineResponse response = medicineService.getMedicineById(id);
 
         return ResponseEntity.ok(response);
     }
@@ -62,8 +60,7 @@ public class MedicineController {
     @GetMapping("/low-stock")
     public ResponseEntity<List<MedicineResponse>> getLowStockMedicines() {
 
-        List<MedicineResponse> medicines =
-                medicineService.getLowStockMedicines();
+        List<MedicineResponse> medicines = medicineService.getLowStockMedicines();
 
         return ResponseEntity.ok(medicines);
     }
@@ -74,8 +71,18 @@ public class MedicineController {
             @PathVariable Long id,
             @Valid @RequestBody UpdateMedicineRequest request) {
 
-        MedicineResponse response =
-                medicineService.updateMedicine(id, request);
+        MedicineResponse response = medicineService.updateMedicine(id, request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Update medicine stock
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<MedicineResponse> updateStock(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateStockRequest request) {
+
+        MedicineResponse response = medicineService.updateStock(id, request);
 
         return ResponseEntity.ok(response);
     }
