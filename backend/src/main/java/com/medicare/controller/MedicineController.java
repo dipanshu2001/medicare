@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.medicare.dto.request.CreateMedicineRequest;
+import com.medicare.dto.request.UpdateMedicineRequest;
 import com.medicare.dto.response.MedicineResponse;
 import com.medicare.service.MedicineService;
 
@@ -23,14 +24,17 @@ public class MedicineController {
         this.medicineService = medicineService;
     }
 
-    // Add a new medicine
+    // Create a new medicine
     @PostMapping
     public ResponseEntity<MedicineResponse> createMedicine(
             @Valid @RequestBody CreateMedicineRequest request) {
 
-        MedicineResponse response = medicineService.createMedicine(request);
+        MedicineResponse response =
+                medicineService.createMedicine(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     // Get all active medicines
@@ -43,12 +47,13 @@ public class MedicineController {
         return ResponseEntity.ok(medicines);
     }
 
-    // Get medicine by ID
+    // Get an active medicine by ID
     @GetMapping("/{id}")
     public ResponseEntity<MedicineResponse> getMedicineById(
             @PathVariable Long id) {
 
-        MedicineResponse response = medicineService.getMedicineById(id);
+        MedicineResponse response =
+                medicineService.getMedicineById(id);
 
         return ResponseEntity.ok(response);
     }
@@ -61,5 +66,17 @@ public class MedicineController {
                 medicineService.getLowStockMedicines();
 
         return ResponseEntity.ok(medicines);
+    }
+
+    // Update medicine details
+    @PutMapping("/{id}")
+    public ResponseEntity<MedicineResponse> updateMedicine(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateMedicineRequest request) {
+
+        MedicineResponse response =
+                medicineService.updateMedicine(id, request);
+
+        return ResponseEntity.ok(response);
     }
 }
