@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.medicare.dto.request.CreateMedicineRequest;
@@ -25,8 +26,9 @@ public class MedicineController {
         this.medicineService = medicineService;
     }
 
-    // Create a new medicine
+    // Create a new medicine.
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PHARMACIST')")
     public ResponseEntity<MedicineResponse> createMedicine(
             @Valid @RequestBody CreateMedicineRequest request) {
 
@@ -37,7 +39,7 @@ public class MedicineController {
                 .body(response);
     }
 
-    // Get all active medicines
+    // Get all active medicines.
     @GetMapping
     public ResponseEntity<List<MedicineResponse>> getAllMedicines() {
 
@@ -46,7 +48,7 @@ public class MedicineController {
         return ResponseEntity.ok(medicines);
     }
 
-    // Get an active medicine by ID
+    // Get an active medicine by ID.
     @GetMapping("/{id}")
     public ResponseEntity<MedicineResponse> getMedicineById(
             @PathVariable Long id) {
@@ -56,8 +58,9 @@ public class MedicineController {
         return ResponseEntity.ok(response);
     }
 
-    // Get medicines with stock below 10
+    // Get medicines with stock below 10.
     @GetMapping("/low-stock")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PHARMACIST')")
     public ResponseEntity<List<MedicineResponse>> getLowStockMedicines() {
 
         List<MedicineResponse> medicines = medicineService.getLowStockMedicines();
@@ -65,8 +68,9 @@ public class MedicineController {
         return ResponseEntity.ok(medicines);
     }
 
-    // Update medicine details
+    // Update medicine details.
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PHARMACIST')")
     public ResponseEntity<MedicineResponse> updateMedicine(
             @PathVariable Long id,
             @Valid @RequestBody UpdateMedicineRequest request) {
@@ -76,8 +80,9 @@ public class MedicineController {
         return ResponseEntity.ok(response);
     }
 
-    // Update medicine stock
+    // Update medicine stock.
     @PatchMapping("/{id}/stock")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PHARMACIST')")
     public ResponseEntity<MedicineResponse> updateStock(
             @PathVariable Long id,
             @Valid @RequestBody UpdateStockRequest request) {
