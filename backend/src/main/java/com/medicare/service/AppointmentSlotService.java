@@ -10,12 +10,14 @@ public interface AppointmentSlotService {
 
     AppointmentSlotResponse createSlot(
             String doctorEmail,
-            CreateAppointmentSlotRequest request
-    );
+            CreateAppointmentSlotRequest request);
 
     List<AppointmentSlotResponse> getMySlots(
-        String doctorEmail,
-        LocalDate startDate,
-        LocalDate endDate
-);
+            String doctorEmail,
+            LocalDate startDate,
+            LocalDate endDate);
+
+    List<AppointmentSlotResponse> getAvailableSlots(
+            Long doctorId,
+            LocalDate date);
 }

@@ -1,4 +1,3 @@
-
 package com.medicare.repository;
 
 import com.medicare.entity.AppointmentSlot;
@@ -25,15 +24,13 @@ public interface AppointmentSlotRepository
     List<AppointmentSlot> findByDoctor_IdAndSlotDateBetweenOrderBySlotDateAscStartTimeAsc(
             Long doctorId,
             LocalDate startDate,
-            LocalDate endDate
-    );
+            LocalDate endDate);
 
     // Retrieves slots for a doctor on a particular date and with a given status.
     List<AppointmentSlot> findByDoctor_IdAndSlotDateAndStatusOrderByStartTimeAsc(
             Long doctorId,
             LocalDate slotDate,
-            SlotStatus status
-    );
+            SlotStatus status);
 
     // Checks whether a new slot overlaps an existing slot for the same doctor.
     @Query("""
@@ -48,12 +45,11 @@ public interface AppointmentSlotRepository
             @Param("doctorId") Long doctorId,
             @Param("slotDate") LocalDate slotDate,
             @Param("startTime") LocalTime startTime,
-            @Param("endTime") LocalTime endTime
-    );
+            @Param("endTime") LocalTime endTime);
+
     // Locks a slot while a booking or cancellation transaction is in progress.
-@Lock(LockModeType.PESSIMISTIC_WRITE)
-@Query("SELECT s FROM AppointmentSlot s WHERE s.id = :slotId")
-Optional<AppointmentSlot> findByIdForUpdate(
-        @Param("slotId") Long slotId
-);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM AppointmentSlot s WHERE s.id = :slotId")
+    Optional<AppointmentSlot> findByIdForUpdate(
+            @Param("slotId") Long slotId);
 }

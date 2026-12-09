@@ -31,8 +31,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
             AND u.active = true
             """)
     Optional<Doctor> findActiveByUserIdForUpdate(
-            @Param("userId") Long userId
-    );
+            @Param("userId") Long userId);
 
     // Searches active doctors using optional filters.
     @Query("""
@@ -66,6 +65,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
             @Param("minExperience") Integer minExperience,
             @Param("minRating") BigDecimal minRating,
             @Param("available") Boolean available,
-            Pageable pageable
-    );
+            Pageable pageable);
+
+    Optional<Doctor> findByUser_Id(Long userId);
 }

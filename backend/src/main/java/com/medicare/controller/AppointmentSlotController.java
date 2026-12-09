@@ -55,4 +55,15 @@ public class AppointmentSlotController {
                 startDate,
                 endDate);
     }
+
+    // Allows patients to view available slots for a selected doctor and date.
+    @GetMapping("/available")
+    @PreAuthorize("hasRole('PATIENT')")
+    public List<AppointmentSlotResponse> getAvailableSlots(
+            @RequestParam Long doctorId,
+
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        return slotService.getAvailableSlots(doctorId, date);
+    }
 }

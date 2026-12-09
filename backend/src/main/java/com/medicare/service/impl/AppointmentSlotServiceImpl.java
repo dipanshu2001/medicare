@@ -135,4 +135,37 @@ public class AppointmentSlotServiceImpl implements AppointmentSlotService {
                 .map(this::mapToResponse)
                 .toList();
     }
+
+    // Retrieves future available slots for an active doctor.
+    @Override
+    @Transactional(readOnly = true)
+    public List<AppointmentSlotResponse> getAvailableSlots(
+            Long doctorId,
+            LocalDate date) {
+
+        if (date.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Cannot view available slots for a past date");
+        }
+
+        Doctor doctor = doctorRepository
+                .findByIdAndUser_ActiveTrue(doctorId)
+                .orElseThrow(() -> new EntityNotFoundException("Doctor not found"));
+
+        if (!Boolean.TRUE.equals(doctor.getAcceptingAppointments())) {
+            throw new IllegalArgumentException(
+                    "Doctor is currently not accepting appointments");
+        }
+
+        return slotRepository
+                .findByDoctor_IdAndSlotDateAndStatusOrderByStartTimeAsc(
+                        doctorId,
+                        date,
+                        SlotStatus.AVAILABLE)
+                .stream()
+                .filter(slot -> !date.isEqual(LocalDate.now())
+                        || slot.getStartTime().isAfter(LocalTime.now()))
+                .map(this::mapToResponse)
+                .toList();
+    }
 }
