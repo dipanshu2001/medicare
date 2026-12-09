@@ -1,11 +1,13 @@
-
 package com.medicare.repository;
 
 import com.medicare.entity.Doctor;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -20,6 +22,19 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     Optional<Doctor> findByUser_IdAndUser_ActiveTrue(Long userId);
 
+    // Locks the doctor's row while availability slots are being created.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT d FROM Doctor d
+            JOIN d.user u
+            WHERE u.id = :userId
+            AND u.active = true
+            """)
+    Optional<Doctor> findActiveByUserIdForUpdate(
+            @Param("userId") Long userId
+    );
+
+    // Searches active doctors using optional filters.
     @Query("""
             SELECT d FROM Doctor d
             JOIN d.user u
