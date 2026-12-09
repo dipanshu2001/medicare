@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 @Service
 public class AppointmentSlotServiceImpl implements AppointmentSlotService {
@@ -43,13 +44,11 @@ public class AppointmentSlotServiceImpl implements AppointmentSlotService {
             CreateAppointmentSlotRequest request) {
 
         User user = userRepository.findByEmailIgnoreCase(doctorEmail)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("User account not found"));
+                .orElseThrow(() -> new EntityNotFoundException("User account not found"));
 
         Doctor doctor = doctorRepository
                 .findActiveByUserIdForUpdate(user.getId())
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Doctor profile not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Doctor profile not found"));
 
         if (!Boolean.TRUE.equals(doctor.getAcceptingAppointments())) {
             throw new IllegalArgumentException(
@@ -75,8 +74,7 @@ public class AppointmentSlotServiceImpl implements AppointmentSlotService {
                 doctor.getId(),
                 slotDate,
                 startTime,
-                endTime
-        );
+                endTime);
 
         if (overlappingSlot) {
             throw new IllegalArgumentException(
@@ -105,7 +103,36 @@ public class AppointmentSlotServiceImpl implements AppointmentSlotService {
                 slot.getSlotDate(),
                 slot.getStartTime(),
                 slot.getEndTime(),
-                slot.getStatus()
-        );
+                slot.getStatus());
+    }
+
+    // Retrieves all availability slots belonging to the authenticated doctor.
+    @Override
+    @Transactional(readOnly = true)
+    public List<AppointmentSlotResponse> getMySlots(
+            String doctorEmail,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException(
+                    "Start date cannot be after end date");
+        }
+
+        User user = userRepository.findByEmailIgnoreCase(doctorEmail)
+                .orElseThrow(() -> new EntityNotFoundException("User account not found"));
+
+        Doctor doctor = doctorRepository
+                .findByUser_IdAndUser_ActiveTrue(user.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Doctor profile not found"));
+
+        return slotRepository
+                .findByDoctor_IdAndSlotDateBetweenOrderBySlotDateAscStartTimeAsc(
+                        doctor.getId(),
+                        startDate,
+                        endDate)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 }

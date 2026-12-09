@@ -7,6 +7,10 @@ import com.medicare.service.AppointmentSlotService;
 
 import jakarta.validation.Valid;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,7 +37,22 @@ public class AppointmentSlotController {
 
         return slotService.createSlot(
                 userDetails.getUsername(),
-                request
-        );
+                request);
+    }
+
+    // Allows a doctor to view their own availability slots within a date range.
+    @GetMapping
+    @PreAuthorize("hasRole('DOCTOR')")
+    public List<AppointmentSlotResponse> getMySlots(
+            @AuthenticationPrincipal UserDetails userDetails,
+
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+
+        return slotService.getMySlots(
+                userDetails.getUsername(),
+                startDate,
+                endDate);
     }
 }
