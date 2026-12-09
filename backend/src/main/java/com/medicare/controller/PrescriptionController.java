@@ -7,11 +7,13 @@ import com.medicare.service.PrescriptionService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -69,5 +71,20 @@ public class PrescriptionController {
 
         return prescriptionService.getDoctorPrescriptions(
                 userDetails.getUsername());
+    }
+
+    @PutMapping("/{prescriptionId}")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<PrescriptionResponse> updatePrescription(
+            @PathVariable Long prescriptionId,
+            @Valid @RequestBody CreatePrescriptionRequest request,
+            Principal principal) {
+
+        PrescriptionResponse response = prescriptionService.updatePrescription(
+                principal.getName(),
+                prescriptionId,
+                request);
+
+        return ResponseEntity.ok(response);
     }
 }

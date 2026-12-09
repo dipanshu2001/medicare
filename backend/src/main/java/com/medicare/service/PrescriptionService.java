@@ -19,4 +19,9 @@ public interface PrescriptionService {
             Long prescriptionId);
 
     List<PrescriptionResponse> getDoctorPrescriptions(String doctorEmail);
+
+    PrescriptionResponse updatePrescription(
+            String doctorEmail,
+            Long prescriptionId,
+            CreatePrescriptionRequest request);
 }
